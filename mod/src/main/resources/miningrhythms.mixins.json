@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "cn.noflowerzzk.miningrhythms.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "TitleScreenMixin",
+    "ClientMixin",
+    "MouseMixin",
+    "HudMixin",
+    "KeyboardMixin",
+    "DisplayAccess",
+    "BlockDisplayAccess",
+    "RenderLayerAccess",
+    "PipelineAccess",
+    "StageStateMixin",
+    "StageDisplayRendererMixin",
+    "EntityFlagAccess",
+    "TextDisplayAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

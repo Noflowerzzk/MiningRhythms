@@ -1,0 +1,66 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.17.21' }
+version = project.mod_version
+group = 'cn.noflowerzzk.miningrhythms'
+base { archivesName = 'miningrhythms' }
+repositories { mavenCentral() }
+dependencies {
+    implementation include('javazoom:jlayer:1.0.1')
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+test { useJUnitPlatform(); systemProperty 'file.encoding', 'UTF-8' }
+loom {
+    runs {
+        client {
+            if (project.hasProperty('smoke')) {
+                vmArg '-Dminingrhythms.smoke=true'
+                if (project.hasProperty('smokeFailure')) vmArg '-Dminingrhythms.smokeFailure=true'
+                if (project.hasProperty('smokeReturn')) vmArg '-Dminingrhythms.smokeReturn=true'
+                if (project.hasProperty('smokeWalk')) vmArg '-Dminingrhythms.smokeWalk=true'
+                if (project.hasProperty('smokeMap')) vmArg "-Dminingrhythms.smokeMap=${project.property('smokeMap')}"
+                if (project.hasProperty('smokeImport')) vmArg "-Dminingrhythms.smokeImport=${project.property('smokeImport')}"
+                runDir 'run-smoke'
+                programArgs '--width', '1280', '--height', '720', '--username', 'RhythmSmoke'
+            }
+        }
+    }
+}
+// These launch files must reflect the chosen manual/smoke flags on every run.
+tasks.matching { it.name in ['configureLaunch', 'generateDLIConfig'] }.configureEach {
+    outputs.upToDateWhen { false }
+}
+tasks.register('publishLocal', Copy) {
+    dependsOn remapJar
+    from(remapJar.archiveFile)
+    into('../artifacts')
+    rename { 'miningrhythms.jar' }
+}
+
+// ASCII URI manifest avoids Windows Gradle worker argfile corruption in non-ASCII home paths.
+tasks.register('testPathingJar', Jar) {
+    dependsOn testClasses
+    archiveFileName = 'test-classpath.jar'
+    doFirst { manifest.attributes('Class-Path': sourceSets.test.runtimeClasspath.files.collect { it.toURI().toASCIIString() }.join(' ')) }
+}
+tasks.register('verifyCore', JavaExec) {
+    dependsOn testPathingJar
+    classpath = files(tasks.named('testPathingJar').flatMap { it.archiveFile })
+    mainClass = 'cn.noflowerzzk.miningrhythms.TestLauncher'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// Gradle's Windows test-worker bootstrap corrupts this machine's non-ASCII cache path.
+// Keep `build`/`check` meaningful: run the same JUnit suite via the verified pathing-JAR launcher.
+if (System.getProperty('os.name').toLowerCase().contains('windows') &&
+    !java.nio.charset.StandardCharsets.US_ASCII.newEncoder().canEncode(gradle.gradleUserHomeDir.absolutePath)) {
+    tasks.named('test') { dependsOn('verifyCore'); onlyIf { false } }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "mining-rhythms",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "dev": "tsx watch server/main.ts",
+    "dev:web": "vite --host 127.0.0.1",
+    "start": "node dist/server/main.js",
+    "build": "tsc --noEmit && vite build && esbuild server/main.ts server/admin.ts --outdir=dist/server --entry-names=[name] --platform=node --format=esm --packages=external --bundle",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "seed": "tsx scripts/seed.ts",
+    "convert:osu": "tsx scripts/convert-osu.ts",
+    "admin": "tsx server/admin.ts"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/static": "^8.2.0",
+    "fastify": "^5.6.0",
+    "fflate": "^0.8.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.25.10",
+    "prettier": "^3.9.9",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.0"
+  }
+}

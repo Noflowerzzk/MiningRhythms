@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "miningrhythms",
+  "version": "${version}",
+  "name": "MiningRhythms",
+  "description": "瞄准矿块，跟随节拍。独立节奏场景、谱面下载与成绩上传。",
+  "authors": ["MiningRhythms"],
+  "environment": "client",
+  "entrypoints": {"client": ["cn.noflowerzzk.miningrhythms.MiningRhythms"]},
+  "mixins": ["miningrhythms.mixins.json"],
+  "depends": {"fabricloader": ">=0.18.4", "minecraft": "1.21.11", "java": ">=21"}
+}
